@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kreatif Portföy & Lab | Kozmik Versiyon</title>
+    <meta name="description" content="Yüksek performanslı, interaktif ve modern web arayüz tasarımları ve deneysel kod laboratuvarı.">
+    <style>
+        :root {
+            --bg-color: #040711;
+            --card-bg: rgba(13, 20, 38, 0.4);
+            --card-border: rgba(255, 255, 255, 0.03);
+            --text-main: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-purple: #a855f7;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --nav-bg: rgba(4, 7, 17, 0.7);
+            --toggle-bg: #0f172a;
+            --cursor-color: rgba(168, 85, 247, 0.3);
+            --code-bg: #090d22;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --card-bg: rgba(255, 255, 255, 0.6);
+            --card-border: rgba(15, 23, 42, 0.05);
+            --text-main: #0f172a;
+            --text-secondary: #626e7f;
+            --accent-purple: #8b5cf6;
+            --accent-amber: #d97706;
+            --accent-red: #dc2626;
+            --nav-bg: rgba(241, 245, 249, 0.7);
+            --toggle-bg: #cbd5e1;
+            --cursor-color: rgba(139, 92, 246, 0.2);
+            --code-bg: #e2e8f0;
+        }
+
+        * {
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-purple); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-amber); }
+
+        body, a, button, input, label, textarea, .filter-btn, .skill-badge, .lab-tab, .example-btn, .copy-btn, .social-box { cursor: none !important; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6; overflow-x: hidden;
+            position: relative; transition: background-color 0.4s ease;
+        }
+
+        /* --- PRELOADER --- */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            z-index: 99999; display: flex; align-items: center; justify-content: center;
+            contain: strict;
+        }
+        .preloader-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #02040a; z-index: 1; transition: opacity 0.5s ease 0.2s;
+        }
+        .preloader-content {
+            position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;
+            transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity;
+        }
+        .preloader-hidden { pointer-events: none; }
+        .preloader-hidden .preloader-bg { opacity: 0; }
+        .preloader-hidden .preloader-content { opacity: 0; transform: scale(1.2); }
+        
+        .cyber-text {
+            font-size: 1.8rem; font-weight: 900; letter-spacing: 6px; margin-bottom: 3rem;
+            color: var(--text-main); text-transform: uppercase; position: relative;
+        }
+        .cyber-text::after {
+            content: 'SİSTEM BAŞLATILIYOR'; position: absolute; left: 0; top: 0; width: 100%; text-align: center;
+            color: var(--accent-purple); filter: blur(6px); opacity: 0.6; z-index: -1;
+            animation: pulseText 2s infinite linear;
+        }
+        @keyframes pulseText { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.8; } }
+        
+        .progress-container {
+            position: relative; width: 180px; height: 180px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .progress-ring { transform: rotate(-90deg); }
+        .progress-ring__circle { transition: stroke-dashoffset 0.1s ease-out; }
+        .counter { position: absolute; font-size: 3rem; font-weight: 800; color: var(--text-main); }
+        .counter span { font-size: 1.2rem; color: var(--accent-amber); font-weight: 700; margin-left: 2px; }
+        .loading-status {
+            margin-top: 3rem; font-size: 0.85rem; color: var(--text-secondary);
+            letter-spacing: 3px; text-transform: uppercase; font-weight: 600;
+        }
+
+        /* --- DONANIM İVMELİ İMLEÇ --- */
+        #custom-cursor {
+            width: 20px; height: 20px; background: var(--cursor-color); border: 2px solid var(--accent-purple);
+            border-radius: 50%; position: fixed; top: 0; left: 0;
+            pointer-events: none; z-index: 10000; 
+            transform: translate3d(-50%, -50%, 0);
+            will-change: transform;
+            transition: width 0.2s, height 0.2s, background-color 0.2s, border-color 0.2s;
+        }
+        .cursor-hover { width: 50px !important; height: 50px !important; background-color: rgba(245, 158, 11, 0.15) !important; border-color: var(--accent-amber) !important; }
+        .cursor-click { width: 12px !important; height: 12px !important; background-color: var(--accent-red) !important; border-color: var(--accent-red) !important; }
+
+        #particle-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+        /* --- NAVİGASYON BAR --- */
+        header {
+            position: fixed; top: 0; width: 100%; background-color: var(--nav-bg);
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); z-index: 1000; 
+            border-bottom: 1px solid var(--card-border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transform: translateZ(0);
+        }
+        nav { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 1rem 12rem 1rem 2rem; }
+        .logo { font-size: 1.6rem; font-weight: 900; color: var(--text-main); text-decoration: none; letter-spacing: -1.5px; position: relative; }
+        .logo span { color: var(--accent-purple); text-shadow: 0 0 10px rgba(168, 85, 247, 0.4); }
+        .nav-links { display: flex; list-style: none; gap: 2.2rem; }
+        .nav-links li { position: relative; }
+        .nav-links a { 
+            color: var(--text-secondary); text-decoration: none; font-weight: 600; font-size: 0.95rem; 
+            transition: color 0.3s ease; display: inline-block; padding: 0.5rem 0;
+        }
+        .nav-links a:hover, .nav-links a.active-nav { color: var(--text-main); text-shadow: 0 0 8px rgba(255, 255, 255, 0.2); }
+        
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-amber));
+            transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .nav-links a:hover::after, .nav-links a.active-nav::after { width: 100%; }
+
+        /* --- KOZMİK DÖNGÜ TEMA BUTONU --- */
+        .fixed-theme-wrapper { position: fixed; top: 0.85rem; right: 2rem; z-index: 2000; }
+        .cosmic-toggle {
+            position: relative; display: block; width: 84px; height: 42px;
+            background: linear-gradient(to right, #0f172a, #1e1b4b);
+            border-radius: 50px; padding: 3px; box-shadow: inset 0 4px 10px rgba(0,0,0,0.6), 0 0 15px rgba(168,85,247,0.2);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); border: 1.5px solid rgba(255,255,255,0.05);
+        }
+        .cosmic-toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+        
+        .cosmic-scenery {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50px; overflow: hidden; pointer-events: none;
+        }
+        .scenery-stars {
+            position: absolute; width: 100%; height: 100%; background-image: 
+                radial-gradient(#fff 1px, transparent 0), radial-gradient(#fff 1px, transparent 0);
+            background-size: 14px 14px, 20px 20px; background-position: 3px 4px, 8px 10px;
+            opacity: 0.4; transition: transform 0.5s ease, opacity 0.4s;
+        }
+        .scenery-clouds {
+            position: absolute; width: 32px; height: 10px; background: #fff;
+            border-radius: 20px; bottom: -15px; left: 20px; opacity: 0;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); filter: blur(0.5px);
+        }
+        .scenery-clouds::before {
+            content: ''; position: absolute; width: 16px; height: 16px; background: #fff;
+            border-radius: 50%; top: -8px; left: 6px;
+        }
+
+        .cosmic-planet {
+            position: absolute; top: 3px; left: 3px; width: 33px; height: 33px;
+            border-radius: 50%; background: linear-gradient(135deg, #a855f7, #6366f1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset -3px -3px 6px rgba(0,0,0,0.3);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .planet-texture {
+            position: absolute; width: 6px; height: 6px; background: rgba(0,0,0,0.15);
+            border-radius: 50%; top: 8px; left: 8px; box-shadow: 12px 10px 0 rgba(0,0,0,0.12), 6px 16px 0 rgba(0,0,0,0.12);
+            transition: opacity 0.3s;
+        }
+
+        .cosmic-toggle input:checked + .cosmic-scenery {
+            background: linear-gradient(to right, #38bdf8, #bae6fd);
+        }
+        .cosmic-toggle input:checked + .cosmic-scenery .scenery-stars {
+            transform: translateY(-30px); opacity: 0;
+        }
+        .cosmic-toggle input:checked + .cosmic-scenery .scenery-clouds {
+            bottom: 6px; opacity: 0.95; transform: translateX(5px);
+        }
+        .cosmic-toggle input:checked ~ .cosmic-planet {
+            transform: translate3d(42px, 0, 0) rotate(180deg);
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            box-shadow: 0 0 20px rgba(245,158,11,0.6), inset -2px -2px 5px rgba(0,0,0,0.1);
+        }
+        .cosmic-toggle input:checked ~ .cosmic-planet .planet-texture {
+            opacity: 0;
+        }
+
+        section { padding: 8rem 2rem 6rem 2rem; max-width: 1200px; margin: 0 auto; contain: content; }
+        .reveal { opacity: 0; transform: translate3d(0, 40px, 0); transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1); will-change: transform, opacity; }
+        .reveal.active { opacity: 1; transform: translate3d(0, 0, 0); }
+        .section-title { font-size: 2.5rem; margin-bottom: 3.5rem; text-align: center; letter-spacing: -1px; font-weight: 800; }
+
+        /* HERO */
+        #home { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 100vh; padding-top: 0; }
+        .hero-content { will-change: transform; }
+        .reveal-text h1 { font-size: 5rem; letter-spacing: -2px; line-height: 1.1; font-weight: 900; margin-bottom: 1.5rem; }
+        #home h1 span { background: linear-gradient(45deg, var(--accent-purple), var(--accent-amber), var(--accent-red)); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradientFlow 5s linear infinite; }
+        @keyframes gradientFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        #home p { font-size: 1.3rem; color: var(--text-secondary); max-width: 750px; margin: 0 auto 3rem auto; }
+        
+        .btn {
+            display: inline-block; background: linear-gradient(135deg, var(--accent-purple), var(--accent-red));
+            color: #ffffff; padding: 1rem 2.5rem; border-radius: 50px; text-decoration: none; font-weight: 700;
+            transition: transform 0.2s ease, box-shadow 0.3s ease; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.2);
+        }
+        .btn:hover { box-shadow: 0 10px 25px rgba(168, 85, 247, 0.35); transform: scale(1.02); }
+
+        /* HAKKIMDA */
+        #about-text { font-size: 2.2rem; font-weight: 700; max-width: 1000px; text-align: left; line-height: 1.4; letter-spacing: -1px; padding: 4rem 1rem; }
+        #about-text span { color: var(--accent-purple); }
+        #about-text em { color: var(--text-secondary); font-style: normal; }
+
+        /* HİZMETLER */
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .service-card { background-color: var(--card-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--card-border); padding: 2.5rem; border-radius: 20px; position: relative; overflow: hidden; transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.3s; will-change: transform; transform: translateZ(0); }
+        .service-card:hover { border-color: rgba(255,255,255,0.1); }
+        .service-icon { font-size: 2.2rem; margin-bottom: 1.2rem; display: block; }
+        .service-card h3 { font-size: 1.5rem; margin-bottom: 0.75rem; font-weight: 700; }
+        .service-card p { color: var(--text-secondary); font-size: 0.95rem; }
+
+        /* LABORATUVAR */
+        .lab-wrapper {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; background-color: var(--card-bg);
+            border: 1px solid var(--card-border); border-radius: 20px; padding: 2rem; backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px); margin-top: 1.5rem; transform: translateZ(0);
+        }
+        .lab-selector { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; justify-content: center; width: 100%; grid-column: span 2; }
+        .example-btn { background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); color: var(--text-secondary); padding: 0.5rem 1.1rem; border-radius: 10px; font-weight: 600; transition: all 0.25s; font-size: 0.85rem; }
+        .example-btn.active, .example-btn:hover { background: var(--accent-purple); color: #fff; box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3); }
+        
+        .code-side { display: flex; flex-direction: column; position: relative; }
+        .lab-tabs { display: flex; background: rgba(0,0,0,0.15); padding: 0.3rem; border-radius: 10px 10px 0 0; border: 1px solid var(--card-border); border-bottom: none; }
+        .lab-tab { background: transparent; border: none; color: var(--text-secondary); padding: 0.5rem; font-weight: 700; font-size: 0.85rem; border-radius: 6px; transition: all 0.2s; width: 100%; text-align: center; }
+        .lab-tab.active { background: var(--code-bg); color: var(--accent-amber); }
+        
+        .code-container { position: relative; flex-grow: 1; }
+        .code-editor {
+            width: 100%; height: 360px; background-color: var(--code-bg); color: #34d399;
+            font-family: 'Courier New', Courier, monospace; font-size: 0.9rem; padding: 1.2rem;
+            border: 1px solid var(--card-border); border-radius: 0 0 10px 10px; resize: none; outline: none;
+            line-height: 1.5;
+        }
+        
+        .copy-btn {
+            position: absolute; bottom: 12px; right: 12px; background: rgba(168, 85, 247, 0.2);
+            border: 1px solid var(--accent-purple); color: var(--text-main); font-weight: 700;
+            font-size: 0.75rem; padding: 0.4rem 0.8rem; border-radius: 6px; transition: all 0.2s;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .copy-btn:hover { background: var(--accent-purple); }
+        .copy-btn.success { background: #10b981 !important; border-color: #10b981 !important; }
+
+        .preview-side { display: flex; flex-direction: column; }
+        .preview-title { background: rgba(0,0,0,0.15); color: var(--text-secondary); font-size: 0.8rem; font-weight: 800; letter-spacing: 2px; padding: 0.6rem; border-radius: 10px 10px 0 0; text-align: center; border: 1px solid var(--card-border); border-bottom: none; text-transform: uppercase; }
+        .preview-window { width: 100%; height: 360px; background: #ffffff; border: 1px solid var(--card-border); border-radius: 0 0 10px 10px; }
+
+        /* SÜREKLİ METİN */
+        .marquee-container { width: 100vw; position: relative; left: 50%; right: 50%; margin-left: -50vw; margin-right: -50vw; background: var(--card-bg); border-top: 1px solid var(--card-border); border-bottom: 1px solid var(--card-border); padding: 1.5rem 0; overflow: hidden; contain: layout; }
+        .marquee-inner { display: flex; width: max-content; animation: marqueeAnimation 25s linear infinite; will-change: transform; }
+        .marquee-inner h2 { font-size: 1.8rem; font-weight: 800; color: var(--text-secondary); opacity: 0.12; padding: 0 3rem; text-transform: uppercase; letter-spacing: 4px; }
+        @keyframes marqueeAnimation { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+
+        /* PROJELER */
+        .filter-container { display: flex; justify-content: center; gap: 1rem; margin-bottom: 3.5rem; }
+        .filter-btn { background-color: var(--card-bg); color: var(--text-main); border: 1px solid var(--card-border); padding: 0.5rem 1.5rem; border-radius: 30px; font-weight: 600; transition: all 0.25s; }
+        .filter-btn.active, .filter-btn:hover { background: var(--text-main); color: var(--bg-color); }
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; }
+        .project-card { background-color: var(--card-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 16px; padding: 2rem; border: 1px solid var(--card-border); position: relative; overflow: hidden; transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.3s; will-change: transform; transform: translateZ(0); }
+        .project-card.hide { display: none; }
+        .card-glow { position: absolute; width: 250px; height: 250px; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%); pointer-events: none; top: 0; left: 0; transform: translate3d(-50%, -50%, 0); opacity: 0; will-change: transform, opacity; transition: opacity 0.25s; }
+        .project-card:hover .card-glow { opacity: 1; }
+        .project-card:hover { border-color: rgba(255,255,255,0.1); }
+        .project-tag { font-size: 0.75rem; background-color: rgba(168, 85, 247, 0.12); color: var(--accent-purple); padding: 0.25rem 0.8rem; border-radius: 30px; font-weight: 700; display: inline-block; margin-bottom: 1.2rem; }
+        .project-card h3 { font-size: 1.4rem; margin-bottom: 0.75rem; }
+        .project-card p { color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 0.95rem; }
+        .project-link { color: var(--text-main); text-decoration: none; font-weight: 700; display: inline-block; }
+
+        /* SÜREÇ (Zaman Çizelgesi) */
+        .timeline { position: relative; max-width: 800px; margin: 0 auto; padding: 1.5rem 0; }
+        .timeline::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 2px; height: 100%; background: rgba(255, 255, 255, 0.05); }
+        .timeline-progress { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 2px; height: 0%; background: linear-gradient(to bottom, var(--accent-purple), var(--accent-amber)); transition: height 0.1s linear; will-change: height; }
+        .timeline-item { margin: 3.5rem 0; position: relative; width: 50%; padding: 0 2.5rem; opacity: 0; transform: translate3d(0, 20px, 0); transition: all 0.5s ease; will-change: transform, opacity; }
+        .timeline-item.active-node { opacity: 1; transform: translate3d(0, 0, 0); }
+        .timeline-item:nth-child(even) { left: 0; text-align: right; }
+        .timeline-item:nth-child(odd) { left: 50%; text-align: left; }
+        .timeline-dot { position: absolute; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg-color); border: 2px solid rgba(255,255,255,0.2); z-index: 2; transition: all 0.3s ease; }
+        .timeline-item:nth-child(even) .timeline-dot { right: -6px; }
+        .timeline-item:nth-child(odd) .timeline-dot { left: -6px; }
+        .timeline-item.active-node .timeline-dot { border-color: var(--accent-purple); background: var(--accent-purple); box-shadow: 0 0 10px var(--accent-purple); }
+        .timeline-date { font-size: 0.85rem; font-weight: 700; color: var(--accent-amber); margin-bottom: 0.4rem; text-transform: uppercase; }
+        .timeline-content h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .timeline-content p { color: var(--text-secondary); font-size: 0.95rem; }
+
+        /* YETENEKLER */
+        .skills-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; }
+        .skill-badge { background-color: var(--card-bg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--text-main); padding: 0.8rem 2rem; border-radius: 14px; font-weight: 600; border: 1px solid var(--card-border); transition: transform 0.2s, background 0.3s; display: inline-block; transform: translateZ(0); }
+        .skill-badge:hover { background: linear-gradient(135deg, var(--accent-purple), var(--accent-red)); color: #ffffff; transform: translateY(-3px); }
+
+        /* İLETİŞİM ALANI */
+        .contact-wrapper {
+            display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem;
+            background-color: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 24px; padding: 3rem; backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px); margin-top: 2rem; text-align: left; transform: translateZ(0);
+        }
+        .contact-info-card { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+        .info-header h3 { font-size: 1.8rem; font-weight: 800; margin-bottom: 1rem; letter-spacing: -0.5px; }
+        .info-header p { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; }
+        
+        .info-status-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(16, 185, 129, 0.1);
+            color: #10b981; padding: 0.5rem 1rem; border-radius: 30px; font-size: 0.85rem; font-weight: 700; width: max-content;
+        }
+        .status-dot {
+            width: 8px; height: 8px; background-color: #10b981; border-radius: 50%;
+            box-shadow: 0 0 8px #10b981; animation: pulseDot 2s infinite;
+        }
+        @keyframes pulseDot { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+        .contact-social-grid { display: flex; flex-direction: column; gap: 1rem; }
+        .social-box {
+            display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
+            gap: 0.1rem 1rem; background: rgba(255, 255, 255, 0.01); border: 1px solid var(--card-border);
+            padding: 1rem; border-radius: 14px; text-decoration: none;
+            transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .social-box:hover { background: rgba(255, 255, 255, 0.03); border-color: rgba(168, 85, 247, 0.4); transform: translate3d(5px, 0, 0); }
+        
+        .social-icon {
+            grid-row: span 2; display: flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px; background: rgba(168, 85, 247, 0.1); border-radius: 10px;
+        }
+        .social-icon svg { width: 20px; height: 20px; fill: var(--accent-purple); transition: fill 0.3s; }
+        .social-box:hover .social-icon svg { fill: var(--accent-amber); }
+        
+        .social-name { font-weight: 700; color: var(--text-main); font-size: 0.95rem; }
+        .social-meta { color: var(--text-secondary); font-size: 0.8rem; }
+
+        .contact-form-container { display: flex; flex-direction: column; justify-content: center; }
+        .input-group { position: relative; margin-bottom: 2rem; }
+        .input-group input, .input-group textarea {
+            width: 100%; padding: 1rem 0; background: transparent; border: none;
+            border-bottom: 2px solid var(--card-border); color: var(--text-main); font-size: 1rem; outline: none; transition: border-color 0.3s; resize: none;
+        }
+        .input-group label { position: absolute; left: 0; top: 1rem; color: var(--text-secondary); transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1); pointer-events: none; font-weight: 500; }
+        
+        .input-group input:focus ~ label,
+        .input-group input:not(:placeholder-shown) ~ label,
+        .input-group textarea:focus ~ label,
+        .input-group textarea:not(:placeholder-shown) ~ label { top: -12px; font-size: 0.8rem; color: var(--accent-purple); font-weight: 700; }
+
+        .input-focus-line { position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: linear-gradient(90deg, var(--accent-purple), var(--accent-amber)); transition: width 0.3s ease; }
+        .input-group input:focus ~ .input-focus-line, .input-group textarea:focus ~ .input-focus-line { width: 100%; }
+
+        .submit-btn {
+            width: 100%; background: linear-gradient(135deg, var(--accent-purple), var(--accent-red));
+            color: #ffffff; border: none; padding: 1.2rem; border-radius: 14px; font-size: 1rem; font-weight: 700;
+            position: relative; overflow: hidden; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.2); transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .submit-btn:hover { box-shadow: 0 8px 25px rgba(168, 85, 247, 0.35); transform: scale(1.01); }
+        .btn-shine { position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transform: skewX(-25deg); will-change: transform; }
+        .submit-btn:hover .btn-shine { animation: shineEffect 1.2s infinite; }
+        @keyframes shineEffect { 100% { left: 150%; } }
+
+        #form-status-msg { margin-top: 1.5rem; padding: 1rem; border-radius: 10px; font-size: 0.9rem; font-weight: 600; text-align: center; transition: all 0.3s ease; }
+        .form-status-hidden { display: none; opacity: 0; }
+        .form-status-success { background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .form-status-error { background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+
+        footer { text-align: center; padding: 2.5rem; margin-top: 5rem; border-top: 1px solid var(--card-border); color: var(--text-secondary); font-size: 0.9rem; }
+
+        @media (max-width: 900px) {
+            #home h1 { font-size: 3rem; }
+            #about-text { font-size: 1.5rem; }
+            .lab-wrapper { grid-template-columns: 1fr; }
+            .lab-selector { grid-column: span 1; }
+            .nav-links { display: none; }
+            nav { padding: 1rem 2rem; }
+            .fixed-theme-wrapper { position: absolute; top: 0.85rem; right: 1.5rem; }
+            .timeline::before, .timeline-progress { left: 20px; }
+            .timeline-item { width: 100%; padding: 0 0 0 2.5rem; text-align: left !important; }
+            .timeline-item:nth-child(odd) { left: 0; }
+            .timeline-dot { left: 14px !important; }
+            .contact-wrapper { grid-template-columns: 1fr; padding: 2rem; gap: 2.5rem; }
+            body, a, button, input, label, textarea, .filter-btn, .skill-badge, .lab-tab, .example-btn, .copy-btn, .social-box { cursor: auto !important; }
+            #custom-cursor { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="preloader" aria-busy="true" aria-label="Yükleniyor">
+        <div class="preloader-bg"></div>
+        <div class="preloader-content">
+            <div class="cyber-text" id="cyber-text">Sistem Başlatılıyor</div>
+            <div class="progress-container">
+                <svg class="progress-ring" width="180" height="180">
+                    <circle stroke="rgba(255,255,255,0.03)" stroke-width="3" fill="transparent" r="80" cx="90" cy="90"/>
+                    <circle class="progress-ring__circle" stroke="var(--accent-purple)" stroke-width="4" fill="transparent" r="80" cx="90" cy="90"/>
+                </svg>
+                <div class="counter" id="counter">0<span>%</span></div>
+            </div>
+            <div class="loading-status" id="loading-status">Modüller Yükleniyor...</div>
+        </div>
+    </div>
+
+    <div id="custom-cursor"></div>
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="fixed-theme-wrapper">
+        <label class="cosmic-toggle" for="cosmic-checkbox">
+            <input type="checkbox" id="cosmic-checkbox" aria-label="Kozmik Temayı Değiştir" aria-live="polite" />
+            <div class="cosmic-scenery">
+                <div class="scenery-stars"></div>
+                <div class="scenery-clouds"></div>
+            </div>
+            <div class="cosmic-planet">
+                <div class="planet-texture"></div>
+            </div>
+        </label>
+    </div>
+
+    <header>
+        <nav>
+            <a href="#home" class="logo hover-target magnetic">Digital<span>.</span></a>
+            <ul class="nav-links">
+                <li><a href="#home" class="hover-target magnetic active-nav">Ana Sayfa</a></li>
+                <li><a href="#services" class="hover-target magnetic">Hizmetler</a></li>
+                <li><a href="#lab" class="hover-target magnetic">Lab</a></li>
+                <li><a href="#projects" class="hover-target magnetic">Projeler</a></li>
+                <li><a href="#process" class="hover-target magnetic">Süreç</a></li>
+                <li><a href="#skills" class="hover-target magnetic">Yetenekler</a></li>
+                <li><a href="#contact" class="hover-target magnetic">İletişim</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home">
+            <div class="hero-content" id="parallax-hero">
+                <div class="reveal-text">
+                    <h1>Fikirleri Koda <span>Dönüştürün</span></h1>
+                </div>
+                <p>Mor, kehribar ve kırmızı galaksilerin ışığında; yüksek performanslı, akıcı ve geleceğe yön veren arayüz tasarımları.</p>
+                <a href="#services" class="btn hover-target magnetic">Keşfe Başla</a>
+            </div>
+        </section>
+
+        <section id="about" class="reveal">
+            <div id="about-text">
+                <span>Ben bir dijital mimarım.</span> Piksel hassasiyetinde tasarımları, son teknoloji kod tabanlarıyla birleştirerek <em>statik sayfaları yaşayan, nefes alan ve kullanıcıyı içine çeken interaktif deneyimlere dönüştürüyorum.</em>
+            </div>
+        </section>
+
+        <section id="services" class="reveal">
+            <h2 class="section-title">Neler Yapıyorum?</h2>
+            <div class="services-grid">
+                <div class="service-card hover-target">
+                    <span class="service-icon">✨</span>
+                    <h3>UX / UI Tasarım</h3>
+                    <p>Estetik ve işlevselliğin kesiştiği, tamamen kullanıcı odaklı modern arayüz haritaları tasarlıyorum.</p>
+                </div>
+                <div class="service-card hover-target">
+                    <span class="service-icon">⚡</span>
+                    <h3>Kreatif Mühendislik</h3>
+                    <p>Web sitelerini sıradanlıktan çıkarıp akıcı animasyonlar, özel imleçler ve 3B etkileşimlerle donatıyorum.</p>
+                </div>
+                <div class="service-card hover-target">
+                    <span class="service-icon">🛸</span>
+                    <h3>Yüksek Performans</h3>
+                    <p>Arama motoru optimizasyonu (SEO) ve saf, temiz kod mimarisiyle ışık hızında açılan sistemler kuruyorum.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="lab" class="reveal">
+            <h2 class="section-title">Kreatif Kod Laboratuvarı</h2>
+            <div class="lab-wrapper">
+                <div class="lab-selector">
+                    <button class="example-btn active" onclick="loadExample('neon', event)">Neon Buton</button>
+                    <button class="example-btn" onclick="loadExample('glitch', event)">Siber Glitch</button>
+                    <button class="example-btn" onclick="loadExample('themeToggle', event)">Tema Butonu 🌟</button>
+                    <button class="example-btn" onclick="loadExample('cardDesign', event)">Premium Kart 💎</button>
+                    <button class="example-btn" onclick="loadExample('authPage', event)">Kimlik Paneli 🔒</button>
+                    <button class="example-btn" onclick="loadExample('loadingScreen', event)">Kuantum Yükleyici ⚡</button>
+                    <button class="example-btn" onclick="loadExample('particleWave', event)">Parçacık Alanı 🌊</button>
+                    <button class="example-btn" onclick="loadExample('liquidBlob', event)">Sıvı Küre 🔮</button>
+                    <button class="example-btn" onclick="loadExample('cryptoText', event)">Kripto Dekoder 📟</button>
+                </div>
+                
+                <div class="code-side">
+                    <div class="lab-tabs">
+                        <button class="lab-tab active" onclick="switchTab('html')">HTML</button>
+                        <button class="lab-tab" onclick="switchTab('css')">CSS</button>
+                        <button class="lab-tab" onclick="switchTab('js')">JS</button>
+                    </div>
+                    <div class="code-container">
+                        <textarea id="editor" class="code-editor" spellcheck="false" readonly aria-label="Kod Editörü"></textarea>
+                        <button id="copy-btn" class="copy-btn" onclick="copyCurrentCode()">Kodu Kopyala</button>
+                    </div>
+                </div>
+
+                <div class="preview-side">
+                    <div class="preview-title">Canlı Gösterim Alanı</div>
+                    <iframe id="preview" class="preview-window" title="Canlı Önizleme"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <div class="marquee-container">
+            <div class="marquee-inner">
+                <h2>CREATIVE • INTERACTIVE • DEVELOPMENT • DESIGN • INTERACTION • MATRIX • INNOVATION •</h2>
+                <h2>CREATIVE • INTERACTIVE • DEVELOPMENT • DESIGN • INTERACTION • MATRIX • INNOVATION •</h2>
+            </div>
+        </div>
+
+        <section id="projects" class="reveal">
+            <h2 class="section-title">Kreatif Projeler</h2>
+            <div class="filter-container">
+                <button class="filter-btn active hover-target magnetic" data-filter="all">Tümü</button>
+                <button class="filter-btn hover-target magnetic" data-filter="web">Arayüz Tasarım</button>
+                <button class="filter-btn hover-target magnetic" data-filter="app">Mühendislik</button>
+            </div>
+            <div class="projects-grid">
+                <div class="project-card hover-target" data-category="web">
+                    <div class="card-glow"></div>
+                    <span class="project-tag">Web Mimari</span>
+                    <h3>Siber Evren</h3>
+                    <p>3B bükülme matrisleri ve sıvı fare etkileşimiyle donatılmış deneysel galeri altyapısı.</p>
+                    <a href="#" class="project-link hover-target magnetic">Detay <span>→</span></a>
+                </div>
+                <div class="project-card hover-target" data-category="app">
+                    <div class="card-glow"></div>
+                    <span class="project-tag">Yazılım</span>
+                    <h3>Akıllı Sinaps Veri Paneli</h3>
+                    <p>Canlı log verilerini haritalandıran, mor ve kehribar geçişli akıllı takip modülü.</p>
+                    <a href="#" class="project-link hover-target magnetic">Detay <span>→</span></a>
+                </div>
+                <div class="project-card hover-target" data-category="web">
+                    <div class="card-glow"></div>
+                    <span class="project-tag">Web Tasarım</span>
+                    <h3>Kuantum Blog Mimarisi</h3>
+                    <p>Sonsuz kaydırma mekaniğine ve üstün SEO optimizasyonuna sahip modern yayın kanalı.</p>
+                    <a href="#" class="project-link hover-target magnetic">Detay <span>→</span></a>
+                </div>
+            </div>
+        </section>
+
+        <section id="process" class="reveal">
+            <h2 class="section-title">Geliştirme Sürecim</h2>
+            <div class="timeline">
+                <div class="timeline-progress"></div>
+                <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-date">Aşama 01</div><div class="timeline-content"><h3>Fikir ve Taslak</h3><p>Projenin temel hedeflerini saptar, kullanıcı deneyimi şemalarını çıkarırım.</p></div></div>
+                <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-date">Aşama 02</div><div class="timeline-content"><h3>Kreatif Tasarım</h3><p>Mor, kehribar renk paletleriyle, cam efektli arayüzler tasarlarım.</p></div></div>
+                <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-date">Aşama 03</div><div class="timeline-content"><h3>Saf Kodlama</h3><p>Yüksek performanslı CSS mimarisi ve JS algoritmalarıyla projeyi yayına hazırlarım.</p></div></div>
+            </div>
+        </section>
+
+        <section id="skills" class="reveal">
+            <h2 class="section-title">Yetenek Havuzu</h2>
+            <div class="skills-container">
+                <div class="skill-badge hover-target magnetic">HTML5 / Canvas</div>
+                <div class="skill-badge hover-target magnetic">Fluid UI Cursor</div>
+                <div class="skill-badge hover-target magnetic">3D Dynamic Tilt</div>
+                <div class="skill-badge hover-target magnetic">React Core</div>
+                <div class="skill-badge hover-target magnetic">Linear Animation</div>
+                <div class="skill-badge hover-target magnetic">Magnetic UI</div>
+            </div>
+        </section>
+
+        <section id="contact" class="reveal">
+            <h2 class="section-title">İletişime Geçin</h2>
+            <div class="contact-wrapper">
+                <div class="contact-info-card">
+                    <div class="info-header">
+                        <h3>Bir Projeniz mi Var?</h3>
+                        <p>Fikirlerinizi kuantum hızında çalışan canlı projelere dönüştürmek için mesaj gönderin. Genellikle 24 saat içinde geri dönüş sağlarım.</p>
+                    </div>
+                    
+                    <div class="info-status-badge">
+                        <span class="status-dot"></span> Yeni Projelere Açık
+                    </div>
+
+                    <div class="contact-social-grid">
+                        <a href="mailto:eposta@adresiniz.com" class="social-box hover-target" aria-label="E-posta Gönder">
+                            <span class="social-icon">
+                                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5V8z"/></svg>
+                            </span>
+                            <span class="social-name">E-posta</span>
+                            <span class="social-meta">eposta@adresiniz.com</span>
+                        </a>
+                        <a href="https://github.com" target="_blank" rel="noopener" class="social-box hover-target" aria-label="GitHub Profilini İncele">
+                            <span class="social-icon">
+                                <svg viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+                            </span>
+                            <span class="social-name">GitHub</span>
+                            <span class="social-meta">@kullaniciadi</span>
+                        </a>
+                        <a href="https://linkedin.com" target="_blank" rel="noopener" class="social-box hover-target" aria-label="LinkedIn Profilini İncele">
+                            <span class="social-icon">
+                                <svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                            </span>
+                            <span class="social-name">LinkedIn</span>
+                            <span class="social-meta">@kullaniciadi</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="contact-form-container">
+                    <form id="cyber-contact-form" onsubmit="handleFormSubmit(event)">
+                        <div class="input-group">
+                            <input type="text" id="form-name" required autocomplete="name" placeholder=" ">
+                            <label for="form-name">Adınız Soyadınız</label>
+                            <span class="input-focus-line"></span>
+                        </div>
+
+                        <div class="input-group">
+                            <input type="email" id="form-email" required autocomplete="email" placeholder=" ">
+                            <label for="form-email">E-posta Adresiniz</label>
+                            <span class="input-focus-line"></span>
+                        </div>
+
+                        <div class="input-group">
+                            <textarea id="form-message" rows="5" required placeholder=" "></textarea>
+                            <label for="form-message">Proje Detayları / Mesajınız</label>
+                            <span class="input-focus-line"></span>
+                        </div>
+
+                        <button type="submit" class="submit-btn hover-target" id="submit-btn">
+                            <span class="btn-text">Mesajı Gönder</span>
+                            <div class="btn-shine"></div>
+                        </button>
+                    </form>
+                    <div id="form-status-msg" class="form-status-hidden" role="alert"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Digital Studio. Tüm hakları saklıdır. Akışkan Sıvı İskelet Mimarisi.</p>
+    </footer>
+
+    <script>
+        let currentTab = 'html';
+        let activeExample = 'neon';
+
+        const sourceCodes = {
+            neon: {
+                html: `\n<div class="center">\n  <button class="neon-btn">SİBER MATRİS</button>\n</div>`,
+                css: `body { background: #020512; display: flex; justify-content: center; align-items: center; height: 90vh; margin: 0; }\n.neon-btn { background: transparent; border: 2px solid #a855f7; color: #a855f7; padding: 15px 35px; font-size: 16px; font-weight: bold; letter-spacing: 3px; border-radius: 50px; transition: all 0.4s; box-shadow: 0 0 15px rgba(168,85,247,0.2); cursor: pointer; }\n.neon-btn:hover { background: #a855f7; color: #fff; box-shadow: 0 0 35px #a855f7; transform: scale(1.05); }`,
+                js: `console.log("Neon buton modülü aktif.");`
+            },
+            glitch: {
+                html: `\n<div class="container">\n  <h1 class="glitch" data-text="CYBERPUNK">CYBERPUNK</h1>\n</div>`,
+                css: `body { background: #070707; display: flex; justify-content: center; align-items: center; height: 90vh; margin: 0; }\n.glitch { color: #fff; font-size: 45px; font-weight: 900; letter-spacing: 5px; position: relative; }\n.glitch::before { content: attr(data-text); position: absolute; left: -2px; text-shadow: 2px 0 #ef4444; background: #070707; overflow: hidden; clip: rect(0, 900px, 0, 0); animation: noise-1 2s infinite linear alternate-reverse; }\n@keyframes noise-1 { 0% { clip: rect(10px, 9999px, 40px, 0); } 100% { clip: rect(30px, 9999px, 80px, 0); } }`,
+                js: `console.log("Matrix siber parazit aktif.");`
+            },
+            themeToggle: {
+                html: `\n<div class="toggle-wrapper">\n  <input type="checkbox" id="advanced-toggle">\n  <label for="advanced-toggle" class="toggle-lbl">\n    <span class="crater-sphere"></span>\n  </label>\n</div>`,
+                css: `body { background: #090d22; display: flex; justify-content: center; align-items: center; height: 90vh; margin: 0; transition: background 0.3s; }\nbody.light-mode { background: #cbd5e1; }\n.toggle-lbl { display: block; width: 110px; height: 50px; background: linear-gradient(#0c102b, #1e295d); border-radius: 50px; position: relative; cursor: pointer; }\n.crater-sphere { position: absolute; top: 5px; left: 5px; width: 40px; height: 40px; background: #e2e8f0; border-radius: 50px; transition: 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28); }\n#advanced-toggle { display: none; }\n#advanced-toggle:checked + .toggle-lbl { background: linear-gradient(#38bdf8, #bae6fd); }\n#advanced-toggle:checked + .toggle-lbl .crater-sphere { left: 65px; background: #f59e0b; }`,
+                js: `const t = document.getElementById('advanced-toggle'); if(t) t.addEventListener('change', () => document.body.classList.toggle('light-mode'));`
+            },
+            cardDesign: {
+                html: `\n<div class="glass-card">\n  <div class="badge">PREMIUM</div>\n  <h3>Kuantum Ağ Modülü</h3>\n  <p>Sıvı bileşenler ve şifreleme katmanıyla korunan dijital varlık mimarisi.</p>\n  <button class="action-btn">Sisteme Bağlan</button>\n</div>`,
+                css: `body { background: #030712; display: flex; justify-content: center; align-items: center; height: 90vh; margin: 0; color: #fff; }\n.glass-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(16px); padding: 30px; border-radius: 24px; text-align: center; max-width: 280px; }\n.badge { background: rgba(168, 85, 247, 0.2); color: #a855f7; font-size: 11px; padding: 4px 12px; border-radius: 20px; font-weight: bold; }\n.action-btn { width: 100%; background: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: bold; margin-top: 15px; cursor: pointer; }`,
+                js: `console.log("Premium kart modülü aktif.");`
+            },
+            authPage: {
+                html: `\n<div class="auth-panel">\n  <h2>KİMLİK DOĞRULAMA</h2>\n  <div class="input-box"><input type="text" required id="i1"><label>Erişim Tokeni</label></div>\n  <button class="login-btn">SİSTEME ERİŞ</button>\n</div>`,
+                css: `body { background: #02040a; display: flex; justify-content: center; align-items: center; height: 90vh; margin: 0; color: #fff; }\n.auth-panel { background: #070c1e; padding: 35px; border-radius: 16px; width: 300px; }\n.input-box { position: relative; margin: 25px 0; }\n.input-box input { width: 100%; padding: 10px 0; background: none; border: none; border-bottom: 2px solid #334155; color: #fff; outline: none; }\n.input-box label { position: absolute; left: 0; top: 10px; color: #64748b; transition: 0.2s; }\n.input-box input:focus ~ label, .input-box input:valid ~ label { top: -12px; font-size: 12px; color: #ef4444; }\n.login-btn { width: 100%; background: linear-gradient(90deg, #ef4444, #a855f7); color: #fff; border: none; padding: 12px; font-weight: bold; border-radius: 6px; cursor: pointer; }`,
+                js: `console.log("Firewall devrede.");`
+            },
+            loadingScreen: {
+                html: `\n<div class="spinner-box">\n  <div class="spinner-ring"></div>\n  <div class="loader-percent" id="pct">0%</div>\n</div>`,
+                css: `body { background: #040711; display: flex; justify-content: center; align-items: center; height: 90vh; margin: 0; }\n.spinner-box { position: relative; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; }\n.spinner-ring { position: absolute; width: 100%; height: 100%; border: 4px solid rgba(245, 158, 11, 0.05); border-top-color: #f59e0b; border-radius: 50%; animation: spin 1s infinite linear; }\n.loader-percent { font-weight: 800; color: #f59e0b; font-size: 18px; }\n@keyframes spin { 100% { transform: rotate(360deg); } }`,
+                js: `let v = 0; const el = document.getElementById('pct'); setInterval(() => { if(el) { v = (v + 1) % 101; el.innerText = v + '%'; } }, 50);`
+            },
+            particleWave: {
+                html: `<div class="wave-container" id="waveCanvas"></div>`,
+                css: `body { background: #030712; margin: 0; height: 90vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }\n.wave-container { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; padding: 20px; width: 80%; aspect-ratio: 1; }\n.dot { background: rgba(168, 85, 247, 0.25); border-radius: 50%; aspect-ratio: 1; transition: transform 0.2s, background 0.4s; }\n.dot:hover { background: #f59e0b; transform: scale(2); box-shadow: 0 0 10px #f59e0b; }`,
+                js: `const c = document.getElementById('waveCanvas'); if(c) { for(let i=0; i<144; i++) { const d = document.createElement('div'); d.className = 'dot'; c.appendChild(d); } }`
+            },
+            liquidBlob: {
+                html: `<div class="blob-wrapper"><div class="fluid-blob" id="blob"></div></div>`,
+                css: `body { background: #040711; display: flex; justify-content: center; align-items: center; height: 90vh; margin: 0; }\n.fluid-blob { width: 150px; height: 150px; background: linear-gradient(45deg, #a855f7, #ef4444, #f59e0b); animation: morph 6s ease-in-out infinite; border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; will-change: border-radius; }\n@keyframes morph { 0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; } 50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; } }`,
+                js: `console.log("Amorf küre aktif.");`
+            },
+            cryptoText: {
+                html: `<div class="terminal-box"><h2 id="scramble" data-value="ACCESS_GRANTED">SİSTEM_KİLİTLİ</h2></div>`,
+                css: `body { background: #010208; display: flex; justify-content: center; align-items: center; height: 90vh; margin: 0; }\n#scramble { font-family: monospace; font-size: 24px; color: #34d399; letter-spacing: 3px; text-shadow: 0 0 8px rgba(52, 211, 153, 0.4); }`,
+                js: `const ch = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#"; const el = document.getElementById('scramble'); if(el) { let it = 0; const inv = setInterval(() => { el.innerText = el.innerText.split("").map((l, i) => { if(i < it) return el.dataset.value[i]; return ch[Math.floor(Math.random() * ch.length)]; }).join(""); if(it >= el.dataset.value.length) clearInterval(inv); it += 1/3; }, 40); }`
+            }
+        };
+
+        const editor = document.getElementById('editor');
+        const copyBtn = document.getElementById('copy-btn');
+        const previewFrame = document.getElementById('preview');
+
+        function loadExample(name, e) {
+            activeExample = name;
+            const btns = document.querySelectorAll('.example-btn');
+            for(let i=0; i<btns.length; i++) btns[i].classList.remove('active');
+            if(e && e.target) e.target.classList.add('active');
+            switchTab(currentTab);
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const tabs = document.querySelectorAll('.lab-tab');
+            for(let i=0; i<tabs.length; i++) tabs[i].classList.remove('active');
+            const idx = tab === 'html' ? 0 : tab === 'css' ? 1 : 2;
+            tabs[idx].classList.add('active');
+            
+            editor.value = sourceCodes[activeExample][tab];
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const previewDoc = previewFrame.contentDocument || previewFrame.contentWindow.document;
+            const reset = `<style>*{box-sizing:border-box; font-family:sans-serif;}</style>`;
+            const html = sourceCodes[activeExample].html;
+            const css = `<style>${sourceCodes[activeExample].css}</style>`;
+            const js = `<script>${sourceCodes[activeExample].js}<\/script>`;
+            
+            previewDoc.open();
+            previewDoc.write(reset + html + css + js);
+            previewDoc.close();
+        }
+
+        function copyCurrentCode() {
+            navigator.clipboard.writeText(sourceCodes[activeExample][currentTab]).then(() => {
+                copyBtn.innerText = "Kopyalandı! ✓";
+                copyBtn.classList.add('success');
+                setTimeout(() => {
+                    copyBtn.innerText = "Kodu Kopyala";
+                    copyBtn.classList.remove('success');
+                }, 1500);
+            });
+        }
+
+        editor.value = sourceCodes.neon.html;
+
+        // --- GELİŞTİRİLMİŞ FARE VE İMLEÇ MOTORU ---
+        const cursor = document.getElementById('custom-cursor');
+        let mouseX = 0, mouseY = 0, currentX = 0, currentY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        }, { passive: true });
+
+        function renderCursor() {
+            currentX += (mouseX - currentX) * 0.2;
+            currentY += (mouseY - currentY) * 0.2;
+            cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+            requestAnimationFrame(renderCursor);
+        }
+        requestAnimationFrame(renderCursor);
+
+        // --- INTERSECTION OBSERVER ---
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        const sectionObserverOptions = { root: null, threshold: 0.3, rootMargin: "-10% 0px -60% 0px" };
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    navLinks.forEach(link => {
+                        if (link.getAttribute('href') === `#${id}`) {
+                            link.classList.add('active-nav');
+                        } else {
+                            link.classList.remove('active-nav');
+                        }
+                    });
+                }
+            });
+        }, sectionObserverOptions);
+
+        sections.forEach(s => sectionObserver.observe(s));
+
+        // --- REVEAL ANIMASYONLARI ---
+        const reveals = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { root: null, threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+
+        reveals.forEach(r => revealObserver.observe(r));
+
+        // --- ZAMAN ÇİZELGESİ AKTİFLİK TAKİBİ ---
+        const timeline = document.querySelector('.timeline');
+        const timelineProgress = document.querySelector('.timeline-progress');
+        const timelineItems = document.querySelectorAll('.timeline-item');
+
+        window.addEventListener('scroll', () => {
+            if(!timeline) return;
+            const rect = timeline.getBoundingClientRect();
+            const h = rect.height;
+            let progress = (window.innerHeight / 2 - rect.top) / h * 100;
+            progress = Math.max(0, Math.min(100, progress));
+            timelineProgress.style.height = `${progress}%`;
+
+            timelineItems.forEach(item => {
+                const itemTop = item.getBoundingClientRect().top;
+                if(itemTop < window.innerHeight / 2) item.classList.add('active-node');
+                else item.classList.remove('active-node');
+            });
+        }, { passive: true });
+
+        // --- PRELOADER SAYACI ---
+        const preloader = document.getElementById('preloader');
+        const counterEl = document.getElementById('counter');
+        const circle = document.querySelector('.progress-ring__circle');
+        const circumference = 80 * 2 * Math.PI;
+        
+        if(circle) {
+            circle.style.strokeDasharray = `${circumference} ${circumference}`;
+            circle.style.strokeDashoffset = circumference;
+        }
+
+        let pct = 0;
+        const loadTimer = setInterval(() => {
+            if(pct < 100) {
+                pct += Math.floor(Math.random() * 8) + 2;
+                if(pct > 100) pct = 100;
+                counterEl.innerHTML = `${pct}<span>%</span>`;
+                if(circle) circle.style.strokeDashoffset = circumference - (pct / 100) * circumference;
+            } else {
+                clearInterval(loadTimer);
+                document.getElementById('cyber-text').innerText = "ERİŞİM SAĞLANDI";
+                updatePreview();
+                setTimeout(() => {
+                    preloader.classList.add('preloader-hidden');
+                    setTimeout(() => preloader.style.display = 'none', 600);
+                }, 300);
+            }
+        }, 30);
+
+        // --- KOZMİK DÖNGÜ VE ERİŞİLEBİLİRLİK DESTEĞİ ---
+        const cosmicCheckbox = document.getElementById('cosmic-checkbox');
+        cosmicCheckbox.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                document.body.setAttribute('data-theme', 'light');
+                cosmicCheckbox.setAttribute('aria-label', 'Gündüz modu aktif, Gece moduna geçmek için tıklayın');
+            } else {
+                document.body.removeAttribute('data-theme');
+                cosmicCheckbox.setAttribute('aria-label', 'Gece modu aktif, Gündüz moduna geçmek için tıklayın');
+            }
+        });
+
+        // Proje Filtreleme
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelector('.filter-btn.active').classList.remove('active');
+                btn.classList.add('active');
+                const f = btn.getAttribute('data-filter');
+                document.querySelectorAll('.project-card').forEach(c => {
+                    if (f === 'all' || c.getAttribute('data-category') === f) c.classList.remove('hide');
+                    else c.classList.add('hide');
+                });
+            });
+        });
+
+        // Dinamik İmleç Hover Efekt Tetikleyicileri
+        function setupCursorHovers() {
+            const elms = document.querySelectorAll('a, button, label, textarea, input, .example-btn, .lab-tab, .filter-btn, .skill-badge, .social-box, .cosmic-toggle');
+            elms.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('cursor-hover'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('cursor-hover'));
+            });
+        }
+        setTimeout(setupCursorHovers, 1000);
+
+        // --- CANVAS PARÇACIK MOTORU ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        let parts = [];
+        
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resize(); window.addEventListener('resize', resize, { passive: true });
+
+        class Pt {
+            constructor() {
+                this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+                this.s = Math.random() * 2 + 1;
+                this.vx = (Math.random() * 0.4) - 0.2; this.vy = (Math.random() * 0.4) - 0.2;
+            }
+            draw() {
+                this.x += this.vx; this.y += this.vy;
+                if(this.x > canvas.width || this.x < 0) this.vx = -this.vx;
+                if(this.y > canvas.height || this.y < 0) this.vy = -this.vy;
+                ctx.fillStyle = '#a855f7';
+                ctx.fillRect(this.x, this.y, this.s, this.s);
+            }
+        }
+        
+        for(let i=0; i<40; i++) parts.push(new Pt());
+        function drawLoop() {
+            ctx.fillStyle = document.body.getAttribute('data-theme') === 'light' ? '#f1f5f9' : '#040711';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+            for(let i=0; i<parts.length; i++) parts[i].draw();
+            requestAnimationFrame(drawLoop);
+        }
+        requestAnimationFrame(drawLoop);
+
+        // --- GELİŞTİRİLMİŞ İLETİŞİM FORMU VALİDASYONU ---
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const btnText = btn.querySelector('.btn-text');
+            const statusMsg = document.getElementById('form-status-msg');
+            
+            const name = document.getElementById('form-name').value.trim();
+            const email = document.getElementById('form-email').value.trim();
+            const message = document.getElementById('form-message').value.trim();
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            statusMsg.className = "form-status-hidden";
+
+            if(!emailRegex.test(email)) {
+                statusMsg.innerText = "Sistem hatası: Lütfen geçerli bir e-posta adresi girin.";
+                statusMsg.className = "form-status-error";
+                return;
+            }
+
+            btn.disabled = true;
+            btnText.innerText = "Sinyal Gönderiliyor...";
+
+            setTimeout(() => {
+                if(name && email && message) {
+                    statusMsg.innerText = `Teşekkürler ${name}, sinyaliniz başarıyla alındı. En kısa sürede dönüş yapacağım!`;
+                    statusMsg.className = "form-status-success";
+                    document.getElementById('cyber-contact-form').reset();
+                } else {
+                    statusMsg.innerText = "Sistem hatası: Lütfen tüm alanları geçerli verilerle doldurun.";
+                    statusMsg.className = "form-status-error";
+                }
+                btn.disabled = false;
+                btnText.innerText = "Mesajı Gönder";
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
